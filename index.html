@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eaf1f8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MyLife">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css">
+<title>MyLife – My Sims</title>
+</head>
+<body>
+<header class="topbar"><div class="plumbob">◆</div><div><p class="eyebrow">DEIN PERSÖNLICHES LEBENSSPIEL</p><h1>MyLife <span>– My Sims</span></h1></div><span class="offline">● OFFLINE READY</span></header>
+<main>
+<nav class="tabs">
+<button class="tab active" data-tab="sim">✧ Mein Sim</button><button class="tab" data-tab="needs">♡ Bedürfnisse</button><button class="tab" data-tab="skills">✦ Fähigkeiten</button><button class="tab" data-tab="stats">▥ Stats</button>
+</nav>
+<section id="sim" class="panel active">
+<div class="section-heading"><div><p class="eyebrow">CREATE A SIM</p><h2>Mein Charakter</h2></div><span class="mood-pill" id="moodPill">😊 Gut drauf</span></div>
+<div class="sim-stage" id="simStage">
+<div class="scene-glow"></div><div class="plumbob-large">◆</div>
+<div class="avatar" id="avatar" aria-label="Dein anpassbarer Avatar">
+<div class="hair-back" id="hairBack"></div><div class="neck"></div><div class="torso" id="torso"><div class="shirt-neck"></div></div>
+<div class="head" id="head"><div class="hair-top" id="hairTop"></div><div class="fringe" id="fringe"></div><div class="brows"><i></i><i></i></div><div class="eyes"><i></i><i></i></div><div class="nose"></div><div class="mouth" id="mouth"></div><div class="ears"><i></i><i></i></div></div>
+<div class="arm left"></div><div class="arm right"></div><div class="legs"><i></i><i></i></div><div class="shoes"><i></i><i></i></div>
+<div class="accessory" id="accessory"></div>
+</div>
+<div class="scene-caption"><strong id="sceneTitle">Dein persönlicher Sim</strong><span id="sceneText">Deine Welt beginnt hier</span></div>
+<div class="sparkles" id="sparkles">✦　·　✧　·　✦</div>
+</div>
+<div class="mood-card"><div><strong id="moodTitle">Dein Sim fühlt sich gut</strong><p id="moodDescription">Passe deine Bedürfnisse an, um den Ausdruck und die Stimmung zu verändern.</p></div><span id="moodEmoji">✨</span></div>
+<div class="editor-card">
+<div class="editor-title"><div><p class="eyebrow">CHARAKTER-EDITOR</p><h3>Gestalte deinen Sim</h3></div><button id="randomize" class="soft-btn">⤨ Zufall</button></div>
+<div class="editor-tabs"><button class="edit-tab active" data-edit="look">Aussehen</button><button class="edit-tab" data-edit="clothes">Kleidung</button><button class="edit-tab" data-edit="extras">Extras</button></div>
+<div id="look" class="edit-panel active">
+<label>Name <input id="simName" maxlength="24" value="Mein Sim"></label>
+<div class="control"><label for="skin">Hautton</label><div class="swatches" id="skinSwatches"></div></div>
+<div class="control"><label for="hair">Haarfarbe</label><div class="swatches" id="hairSwatches"></div></div>
+<div class="control"><label>Frisur</label><div class="choices" id="hairChoices"><button data-value="short" class="chosen">Kurz</button><button data-value="long">Lang</button><button data-value="curly">Lockig</button><button data-value="bun">Dutt</button></div></div>
+<div class="control"><label>Augenfarbe</label><div class="swatches" id="eyeSwatches"></div></div>
+<div class="control"><label>Gesichtsform</label><input id="faceShape" type="range" min="0" max="2" value="1"><div class="range-ends"><span>Schmal</span><span>Rund</span></div></div>
+</div>
+<div id="clothes" class="edit-panel">
+<div class="control"><label>Oberteil</label><div class="choices" id="topChoices"><button data-value="tee" class="chosen">T-Shirt</button><button data-value="hoodie">Hoodie</button><button data-value="shirt">Hemd</button><button data-value="sweater">Pulli</button></div></div>
+<div class="control"><label>Oberteil-Farbe</label><div class="swatches" id="shirtSwatches"></div></div>
+<div class="control"><label>Unterteil</label><div class="choices" id="bottomChoices"><button data-value="pants" class="chosen">Hose</button><button data-value="skirt">Rock</button><button data-value="shorts">Shorts</button></div></div>
+<div class="control"><label>Schuhfarbe</label><div class="swatches" id="shoeSwatches"></div></div>
+</div>
+<div id="extras" class="edit-panel">
+<div class="control"><label>Accessoire</label><div class="choices" id="accessoryChoices"><button data-value="none" class="chosen">Keins</button><button data-value="glasses">Brille</button><button data-value="hat">Mütze</button><button data-value="earrings">Ohrringe</button></div></div>
+<div class="control"><label>Charaktereigenschaften</label><div class="traits" id="traits"><button>🎨 Kreativ</button><button>🌱 Neugierig</button><button>💪 Aktiv</button><button>💚 Freundlich</button><button>📚 Wissbegierig</button><button>🎉 Fröhlich</button></div></div>
+<p class="small-note">Wähle Eigenschaften, die dich beschreiben. Du kannst sie jederzeit ändern.</p>
+</div>
+<button id="saveCharacter" class="primary-btn full">✓ Charakter speichern</button>
+</div>
+</section>
+<section id="needs" class="panel">
+<div class="section-heading"><div><p class="eyebrow">STATUS</p><h2>Meine Bedürfnisse</h2></div><span class="manual-tag">MANUELL</span></div>
+<p class="hint">Du bestimmst alle Werte selbst. Sie verändern sich nicht automatisch.</p><div id="needsList" class="needs-grid"></div>
+</section>
+<section id="skills" class="panel">
+<div class="section-heading"><div><p class="eyebrow">ENTWICKLUNG</p><h2>Meine Fähigkeiten</h2></div><button id="addSkillBtn" class="primary-btn">＋ Skill</button></div>
+<input id="search" class="search" placeholder="Fähigkeit suchen …"><div id="filters" class="filters"></div><div id="skillsList" class="skills-list"></div>
+</section>
+<section id="stats" class="panel"><div class="section-heading"><div><p class="eyebrow">DEIN FORTSCHRITT</p><h2>Meine Übersicht</h2></div></div><div id="statsCards" class="stats-grid"></div><button id="reset" class="danger-btn">Alle Daten zurücksetzen</button></section>
+</main>
+<footer>MyLife · Deine persönliche Welt</footer>
+<dialog id="addDialog"><form id="addForm"><h3>Fähigkeit hinzufügen</h3><input id="newSkill" required placeholder="Name der Fähigkeit"><select id="newCategory"><option>Eigene</option><option>Alltag</option><option>Kreativ</option><option>Körper</option><option>Musik</option><option>Natur</option><option>Sozial</option><option>Tiere</option><option>Wissen</option></select><div class="dialog-actions"><button type="button" class="soft-btn" id="cancelAdd">Abbrechen</button><button class="primary-btn">Hinzufügen</button></div></form></dialog>
+<div id="toast"></div><script src="app.js"></script>
+</body></html>
