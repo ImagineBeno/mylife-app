@@ -1,6 +1,7 @@
 {
   "name": "MyLife – My Sims",
   "short_name": "MyLife",
+  "description": "Dein persönliches Bedürfnis- und Skill-Dashboard.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

@@ -1,54 +1,94 @@
-const $=id=>document.getElementById(id), read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-const needBase=[["Blase","♧"],["Spaß","☺"],["Hunger","叉"],["Sozial","●"],["Energie","ϟ"],["Hygiene","✧"]];
-let needs=read("ml-needs",needBase.map(([name,symbol])=>({name,symbol,value:8})));
-const names=[["Charisma","Sozial"],["Comedy","Kreativ"],["Kochen","Alltag"],["Angeln","Natur"],["Fitness","Körper"],["Gärtnern","Natur"],["Gourmetküche","Alltag"],["Gitarre","Musik"],["Geschicklichkeit","Alltag"],["Logik","Wissen"],["Schelm","Sozial"],["Mixen","Alltag"],["Malen","Kreativ"],["Klavier","Musik"],["Fotografie","Kreativ"],["Programmieren","Wissen"],["Raketenwissenschaft","Wissen"],["Videospiele","Wissen"],["Violine","Musik"],["Schreiben","Kreativ"],["Kräuterkunde","Natur"],["Backen","Alltag"],["Wellness","Körper"],["DJ-Mixen","Musik"],["Tanzen","Körper"],["Singen","Musik"],["Orgel","Musik"],["Vampirkunde","Wissen"],["Bowling","Körper"],["Elternsein","Sozial"],["Tiererziehung","Tiere"],["Tierarzt","Tiere"],["Archäologie","Wissen"],["Selvadoradianische Kultur","Wissen"],["Blumenbinden","Kreativ"],["Schauspiel","Kreativ"],["Medienproduktion","Kreativ"],["Forschung & Debatte","Wissen"],["Robotik","Wissen"],["Fabrikation","Kreativ"],["Saftbrauen","Alltag"],["Stricken","Kreativ"],["Klettern","Körper"],["Skifahren","Körper"],["Snowboarden","Körper"],["Medium","Wissen"],["Kreuzstich","Kreativ"],["Unternehmertum","Wissen"],["Reiten","Tiere"],["Nektarherstellung","Alltag"],["Edelsteinkunde","Wissen"],["Romantik","Sozial"],["Thanatologie","Wissen"],["Töpfern","Kreativ"],["Tätowieren","Kreativ"],["Bogenschießen","Körper"],["Tauchen","Körper"],["Entomologie","Natur"],["Papierkunst","Kreativ"],["Natürliches Leben","Natur"],["Schwertkampf","Körper"]];
-let skills=read("ml-skills",names.map(([name,category])=>({id:crypto.randomUUID(),name,category,level:1,custom:false})));
-let character=read("ml-character",{name:"Mein Sim",skin:"#d9a47e",hair:"#51382d",eyes:"#4a3428",shirt:"#4f9bd0",shoes:"#f4f4f4",hairStyle:"short",top:"tee",bottom:"pants",accessory:"none",face:1,traits:[]});
-let category="Alle";
-const palettes={skin:["#f5d6bd","#e8bd9b","#d9a47e","#b97855","#875238","#593726"],hair:["#251a17","#51382d","#9b6b3f","#d5ae56","#c7c7c7","#a84b37"],eyes:["#4a3428","#477b55","#4e83aa","#6a7c91"],shirt:["#4f9bd0","#35b85a","#e46f75","#8c70b7","#e6b84d","#34445c","#f0f0f0"],shoes:["#f4f4f4","#242a31","#a66b42","#d65e52"]};
-function swatches(id,key){$(id).innerHTML=palettes[key].map(c=>`<button class="swatch ${character[key]===c?"selected":""}" style="background:${c}" data-color="${c}" aria-label="${key} ${c}"></button>`).join("");$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{character[key]=b.dataset.color;swatches(id,key);renderAvatar();});}
-function choices(id,key){$(id).querySelectorAll("button").forEach(b=>{b.classList.toggle("chosen",character[key]===b.dataset.value);b.onclick=()=>{character[key]=b.dataset.value;choices(id,key);renderAvatar();};});}
-function renderAvatar(){
- $("simName").value=character.name;$("head").style.background=character.skin;$("neck").style.background=character.skin;
- document.querySelectorAll(".arm").forEach(x=>x.style.background=character.skin);
- $("hairTop").style.background=character.hair;$("fringe").style.background=character.hair;$("hairBack").style.background=character.hair;
- $("hairBack").style.height=character.hairStyle==="long"?"190px":character.hairStyle==="bun"?"105px":"145px";
- $("hairTop").style.height=character.hairStyle==="curly"?"61px":"48px";$("hairTop").style.borderRadius=character.hairStyle==="curly"?"50%":"60% 55% 25% 20%";
- $("eyes").style.color=character.eyes;document.querySelectorAll(".eyes i:after");
- document.querySelectorAll(".eyes i").forEach(x=>x.style.background=character.eyes);
- $("torso").style.background=character.shirt;document.querySelectorAll(".shoes i").forEach(x=>x.style.background=character.shoes);
- $("head").style.borderRadius=character.face==0?"48% 48% 44% 44%":character.face==2?"42% 42% 48% 48%":"46% 46% 44% 44%";
- $("accessory").innerHTML=character.accessory==="glasses"?'<span class="glasses">◉──◉</span>':character.accessory==="hat"?'<span class="hat">▰</span>':character.accessory==="earrings"?'<span class="earrings">•　　•</span>':"";
- $("simName").value=character.name;
- $("sceneTitle").textContent=character.name||"Dein Sim";
- $("traits").querySelectorAll("button").forEach(b=>b.classList.toggle("selected",character.traits.includes(b.textContent)));
+const NEEDS_DEFAULT = [
+  ["bladder","Blase","♧",8],["fun","Spaß","☺",8],["hunger","Hunger","叉",7],
+  ["social","Sozial","●",8],["energy","Energie","ϟ",8],["hygiene","Hygiene","✧",8]
+];
+const SKILL_NAMES = [
+["Charisma","Sozial"],["Comedy","Kreativ"],["Kochen","Alltag"],["Angeln","Natur"],["Fitness","Körper"],
+["Gärtnern","Natur"],["Gourmetküche","Alltag"],["Gitarre","Musik"],["Geschicklichkeit","Alltag"],
+["Logik","Wissen"],["Schelm","Sozial"],["Mixen","Alltag"],["Malen","Kreativ"],["Klavier","Musik"],
+["Fotografie","Kreativ"],["Programmieren","Wissen"],["Raketenwissenschaft","Wissen"],["Videospiele","Wissen"],
+["Violine","Musik"],["Schreiben","Kreativ"],["Kräuterkunde","Natur"],["Backen","Alltag"],["Wellness","Körper"],
+["DJ-Mixen","Musik"],["Tanzen","Körper"],["Singen","Musik"],["Orgel","Musik"],["Vampirkunde","Wissen"],
+["Bowling","Körper"],["Elternsein","Sozial"],["Tiererziehung","Tiere"],["Tierarzt","Tiere"],
+["Archäologie","Wissen"],["Selvadoradianische Kultur","Wissen"],["Blumenbinden","Kreativ"],
+["Schauspiel","Kreativ"],["Medienproduktion","Kreativ"],["Forschung & Debatte","Wissen"],
+["Robotik","Wissen"],["Fabrikation","Kreativ"],["Saftbrauen","Alltag"],["Stricken","Kreativ"],
+["Klettern","Körper"],["Skifahren","Körper"],["Snowboarden","Körper"],["Medium","Wissen"],
+["Kreuzstich","Kreativ"],["Unternehmertum","Wissen"],["Reiten","Tiere"],["Nektarherstellung","Alltag"],
+["Edelsteinkunde","Wissen"],["Romantik","Sozial"],["Thanatologie","Wissen"],["Töpfern","Kreativ"],
+["Tätowieren","Kreativ"],["Bogenschießen","Körper"],["Tauchen","Körper"],["Entomologie","Natur"],
+["Papierkunst","Kreativ"],["Apotheke","Wissen"],["Natürliches Leben","Natur"],["Schwertkampf","Körper"]
+];
+const read = (key, fallback) => { try { const v=JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; } };
+let needs = read("mylife-needs", NEEDS_DEFAULT.map(([id,name,symbol,value])=>({id,name,symbol,value})));
+let skills = read("mylife-skills", SKILL_NAMES.map(([name,category])=>({id:crypto.randomUUID(),name,category,level:1,custom:false})));
+let category = "Alle";
+let deferredPrompt = null;
+const $ = id => document.getElementById(id);
+function save(){localStorage.setItem("mylife-needs",JSON.stringify(needs));localStorage.setItem("mylife-skills",JSON.stringify(skills));}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1900);}
+function renderNeeds(){
+ $("needsList").innerHTML=needs.map((n,i)=>`<article class="need-card">
+  <div class="need-top"><span class="need-icon">${esc(n.symbol)}</span><span class="need-name">${esc(n.name)}</span><span class="value" id="need-value-${i}">${n.value}/10</span></div>
+  <div class="meter"><div class="meter-fill" id="need-fill-${i}" style="width:${n.value*10}%"></div></div>
+  <input aria-label="${esc(n.name)} einstellen" type="range" min="0" max="10" step="1" value="${n.value}" data-need="${i}">
+ </article>`).join("");
+ document.querySelectorAll("[data-need]").forEach(el=>el.addEventListener("input",e=>{
+  const i=+e.target.dataset.need;needs[i].value=+e.target.value;
+  $(`need-value-${i}`).textContent=`${needs[i].value}/10`;
+  $(`need-fill-${i}`).style.width=`${needs[i].value*10}%`;save();renderStats();
+ }));
 }
-function renderMood(){
- const vals=needs.map(n=>n.value),avg=vals.reduce((a,b)=>a+b,0)/vals.length,min=Math.min(...vals),idx=vals.indexOf(min);
- let mood,title,desc,emoji,bg,mouth;
- if(min<=2){mood="Braucht Aufmerksamkeit";title="Dein Sim braucht etwas";desc=`Ein Bedürfnis ist gerade niedrig: ${needs[idx].name}.`;emoji="💭";bg="linear-gradient(#b8c9dc,#e4eaf0 58%,#bdc9d4 58%,#d7e0e6)";mouth="sad";}
- else if(avg>=8){mood="Richtig gut drauf";title="Dein Sim strahlt!";desc="Deine Bedürfnisse sind insgesamt gut erfüllt.";emoji="✨";bg="linear-gradient(#9bd8f2,#eaf8ff 58%,#a7d89a 58%,#d4ebd0)";mouth="happy";}
- else if(min<=4){mood="Etwas unausgeglichen";title="Dein Sim könnte etwas gebrauchen";desc=`Vielleicht möchtest du dich um ${needs[idx].name.toLowerCase()} kümmern.`;emoji="🌤️";bg="linear-gradient(#c5d8e9,#eef2f5 58%,#c4d6c1 58%,#dce9d7)";mouth="flat";}
- else {mood="Gut drauf";title="Dein Sim fühlt sich gut";desc="Dein aktueller Zustand sieht ausgeglichen aus.";emoji="😊";bg="linear-gradient(#c7e4f4,#e8f4fa 58%,#b5d9bb 58%,#d4ebd0)";mouth="smile";}
- $("moodPill").textContent=emoji+" "+mood;$("moodTitle").textContent=title;$("moodDescription").textContent=desc;$("moodEmoji").textContent=emoji;$("simStage").style.background=bg;
- $("mouth").style.borderBottom=mouth==="sad"?"0": "2px solid #a34f55";$("mouth").style.borderTop=mouth==="sad"?"2px solid #a34f55":"0";$("mouth").style.top=mouth==="sad"?"94px":"88px";$("mouth").style.height=mouth==="happy"?"13px":"8px";
- $("avatar").style.transform=min<=2?"translateY(8px) rotate(-2deg)":avg>=8?"translateY(-3px)":"none";
- $("sparkles").style.opacity=avg>=7?"1":".28";$("sceneText").textContent=mood;
+function renderFilters(){
+ const cats=["Alle",...new Set(skills.map(s=>s.category).sort((a,b)=>a.localeCompare(b,"de")))];
+ $("categoryFilters").innerHTML=cats.map(c=>`<button class="filter ${c===category?"active":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+ document.querySelectorAll("[data-cat]").forEach(b=>b.addEventListener("click",()=>{category=b.dataset.cat;renderFilters();renderSkills();}));
 }
-function renderNeeds(){$("needsList").innerHTML=needs.map((n,i)=>`<article class="need-card"><div class="need-top"><span class="need-icon">${n.symbol}</span><span class="need-name">${n.name}</span><span class="value" id="nv${i}">${n.value}/10</span></div><div class="meter"><div class="meter-fill" id="nf${i}" style="width:${n.value*10}%"></div></div><input type="range" min="0" max="10" value="${n.value}" data-need="${i}" aria-label="${n.name}"></article>`).join("");document.querySelectorAll("[data-need]").forEach(el=>el.oninput=e=>{let i=+e.target.dataset.need;needs[i].value=+e.target.value;$("nv"+i).textContent=needs[i].value+"/10";$("nf"+i).style.width=needs[i].value*10+"%";save("ml-needs",needs);renderMood();renderStats();});}
-function renderFilters(){let cats=["Alle",...new Set(skills.map(s=>s.category).sort())];$("filters").innerHTML=cats.map(c=>`<button class="filter ${c===category?"active":""}" data-cat="${c}">${c}</button>`).join("");document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{category=b.dataset.cat;renderFilters();renderSkills();});}
-function renderSkills(){let q=$("search").value.toLowerCase();let list=skills.filter(s=>(category==="Alle"||s.category===category)&&s.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name,"de"));$("skillsList").innerHTML=list.map(s=>`<article class="skill-card"><div class="skill-head"><div><div class="skill-name">${s.name}</div><div class="skill-category">${s.category}</div></div><div class="level">Level ${s.level}/10</div></div><div class="skill-meter"><div class="meter-fill" style="width:${s.level*10}%"></div></div><div class="skill-controls"><input type="range" min="1" max="10" value="${s.level}" data-skill="${s.id}">${s.custom?`<button class="delete" data-del="${s.id}">Entfernen</button>`:""}</div></article>`).join("")||'<p class="small-note">Keine Fähigkeit gefunden.</p>';document.querySelectorAll("[data-skill]").forEach(el=>el.oninput=e=>{let s=skills.find(x=>x.id===e.target.dataset.skill);s.level=+e.target.value;save("ml-skills",skills);renderSkills();renderStats();});document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{skills=skills.filter(s=>s.id!==b.dataset.del);save("ml-skills",skills);renderSkills();renderFilters();renderStats();});}
-function renderStats(){let avg=needs.reduce((a,n)=>a+n.value,0)/needs.length,sk=skills.reduce((a,s)=>a+s.level,0)/Math.max(skills.length,1);$("statsCards").innerHTML=[["Bedürfnisse",avg.toFixed(1)+"/10"],["Fähigkeiten",skills.length],["Skill-Durchschnitt",sk.toFixed(1)+"/10"]].map(x=>`<article class="stat-card"><div class="stat-label">${x[0]}</div><div class="stat-number">${x[1]}</div></article>`).join("");}
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab,.panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active");});
-document.querySelectorAll(".edit-tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".edit-tab,.edit-panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.edit).classList.add("active");});
-$("simName").oninput=e=>{character.name=e.target.value;$("sceneTitle").textContent=character.name||"Dein Sim";save("ml-character",character);};
-$("faceShape").oninput=e=>{character.face=+e.target.value;renderAvatar();save("ml-character",character);};
-$("traits").querySelectorAll("button").forEach(b=>b.onclick=()=>{character.traits=character.traits.includes(b.textContent)?character.traits.filter(x=>x!==b.textContent):[...character.traits,b.textContent];b.classList.toggle("selected");save("ml-character",character);});
-$("saveCharacter").onclick=()=>{character.name=$("simName").value.trim()||"Mein Sim";save("ml-character",character);renderAvatar();toast("Dein Sim wurde gespeichert!");};
-$("randomize").onclick=()=>{for(let k of Object.keys(palettes))character[k]=palettes[k][Math.floor(Math.random()*palettes[k].length)];character.hairStyle=["short","long","curly","bun"][Math.floor(Math.random()*4)];character.top=["tee","hoodie","shirt","sweater"][Math.floor(Math.random()*4)];renderAllEditor();save("ml-character",character);};
-function renderAllEditor(){swatches("skinSwatches","skin");swatches("hairSwatches","hair");swatches("eyeSwatches","eyes");swatches("shirtSwatches","shirt");swatches("shoeSwatches","shoes");choices("hairChoices","hairStyle");choices("topChoices","top");choices("bottomChoices","bottom");choices("accessoryChoices","accessory");$("faceShape").value=character.face;renderAvatar();}
-$("addSkillBtn").onclick=()=>$("addDialog").showModal();$("cancelAdd").onclick=()=>$("addDialog").close();$("addForm").onsubmit=e=>{e.preventDefault();let name=$("newSkill").value.trim();if(name){skills.push({id:crypto.randomUUID(),name,category:$("newCategory").value,level:1,custom:true});save("ml-skills",skills);$("addDialog").close();$("newSkill").value="";renderFilters();renderSkills();renderStats();}};
-$("search").oninput=renderSkills;$("reset").onclick=()=>{if(confirm("Alle App-Daten zurücksetzen?")){localStorage.clear();location.reload();}};
-function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1700);}
-renderAllEditor();renderNeeds();renderMood();renderFilters();renderSkills();renderStats();
-if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+function renderSkills(){
+ const query=$("search").value.trim().toLocaleLowerCase("de");
+ const list=skills.filter(s=>(category==="Alle"||s.category===category)&&s.name.toLocaleLowerCase("de").includes(query)).sort((a,b)=>a.name.localeCompare(b.name,"de"));
+ $("skillsList").innerHTML=list.length?list.map(s=>`<article class="skill-card">
+  <div class="skill-head"><div><div class="skill-name">${esc(s.name)}</div><div class="skill-category">${esc(s.category)}</div></div><div class="level">Level ${s.level}/10</div></div>
+  <div class="skill-meter"><div class="meter-fill" style="width:${s.level*10}%"></div></div>
+  <div class="skill-controls"><input type="range" min="1" max="10" step="1" value="${s.level}" aria-label="Level für ${esc(s.name)}" data-skill="${s.id}">${s.custom?`<button class="delete-skill" data-delete="${s.id}">Entfernen</button>`:""}</div>
+ </article>`).join(""):'<div class="note">Keine passende Fähigkeit gefunden.</div>';
+ document.querySelectorAll("[data-skill]").forEach(el=>el.addEventListener("input",e=>{
+  const s=skills.find(x=>x.id===e.target.dataset.skill);if(s){s.level=+e.target.value;save();renderSkills();renderStats();}
+ }));
+ document.querySelectorAll("[data-delete]").forEach(el=>el.addEventListener("click",e=>{
+  skills=skills.filter(s=>s.id!==e.target.dataset.delete);save();renderFilters();renderSkills();renderStats();toast("Eigene Fähigkeit entfernt");
+ }));
+}
+function renderStats(){
+ const avgNeeds=needs.reduce((a,n)=>a+n.value,0)/Math.max(needs.length,1);
+ const avgSkills=skills.reduce((a,s)=>a+s.level,0)/Math.max(skills.length,1);
+ const cards=[["Bedürfnisse",`${avgNeeds.toFixed(1).replace(".",",")}/10`,"Durchschnitt aus sechs Werten"],["Fähigkeiten",skills.length,"Eingetragene Skills"],["Skill-Level",`${avgSkills.toFixed(1).replace(".",",")}/10`,"Durchschnitt aller Skills"]];
+ $("statsCards").innerHTML=cards.map(c=>`<article class="stat-card"><div class="stat-label">${c[0]}</div><div class="stat-number">${c[1]}</div><div class="stat-detail">${c[2]}</div></article>`).join("");
+}
+document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelectorAll(".tab,.panel").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");$(btn.dataset.tab).classList.add("active");
+}));
+$("search").addEventListener("input",renderSkills);
+$("addSkillBtn").addEventListener("click",()=>$("addDialog").showModal());
+$("addForm").addEventListener("submit",e=>{
+ e.preventDefault();const name=$("skillName").value.trim();if(!name)return;
+ if(skills.some(s=>s.name.toLocaleLowerCase("de")===name.toLocaleLowerCase("de"))){toast("Diese Fähigkeit gibt es bereits.");return;}
+ skills.push({id:crypto.randomUUID(),name,category:$("skillCategory").value,level:1,custom:true});
+ save();$("addDialog").close();$("addForm").reset();category="Alle";renderFilters();renderSkills();renderStats();toast("Fähigkeit hinzugefügt");
+});
+$("resetBtn").addEventListener("click",()=>{
+ if(confirm("Wirklich alle Bedürfnisse und Skills auf Anfang zurücksetzen?")){
+  needs=NEEDS_DEFAULT.map(([id,name,symbol,value])=>({id,name,symbol,value}));
+  skills=SKILL_NAMES.map(([name,category])=>({id:crypto.randomUUID(),name,category,level:1,custom:false}));
+  save();renderNeeds();renderFilters();renderSkills();renderStats();toast("Daten zurückgesetzt");
+ }
+});
+renderNeeds();renderFilters();renderSkills();renderStats();
+
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("installBtn").hidden=false;});
+$("installBtn").addEventListener("click",async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();deferredPrompt=null;$("installBtn").hidden=true;});
+if("serviceWorker" in navigator && location.protocol!=="file:"){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
